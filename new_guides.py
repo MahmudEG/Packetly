@@ -1522,3 +1522,88 @@ guide('AWS EC2 status check failure investigation','AWS','Cloud',
  'Share the instance ID, Region, failed check, timestamps and sanitized log evidence with the cloud and workload teams.'))
 NEW_GUIDES[-1]['updated']='2026-11-28'
 NEW_GUIDES[-1]['kind']='Step'
+
+guide('Kubernetes NetworkPolicy DNS egress investigation','Kubernetes','Cloud',
+ 'Investigate blocked DNS queries after a NetworkPolicy change by comparing Pod labels, egress rules and resolver configuration.',
+ 'Kubernetes with a network plugin that enforces NetworkPolicy; DNS deployment, resolver address and policy extensions vary by cluster.',
+ 'Replace production and web with approved names. Read-only inspection may expose network details; do not change policies or deploy test Pods during diagnosis.',
+ [('Kubernetes Network Policies','https://kubernetes.io/docs/concepts/services-networking/network-policies/'),('Kubernetes DNS debugging','https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/')],[
+ ('kubectl config current-context','Confirm the cluster','Compare the current context with the approved inventory before interpreting namespace policies and workload labels.'),
+ ('kubectl get pod web -n production --show-labels','Inspect the affected Pod labels','Compare Pod labels with policy selectors in the same namespace. A policy affects only Pods it selects and its rules are combined with other applicable policies.'),
+ ('kubectl get networkpolicy -n production','List namespace network policies','Identify candidate policies that select the Pod and govern egress. Namespace-wide listing alone does not establish whether a particular DNS flow is allowed.'),
+ ('kubectl describe networkpolicy -n production','Inspect policy selectors and rules','Compare all applicable egress rules, destinations and protocols. NetworkPolicy support and additional cluster-wide policy behavior depend on the networking implementation.'),
+ ('kubectl exec web -n production -- cat /etc/resolv.conf','Inspect the Pod resolver','If the authorized container has cat and exec access, inspect its resolver address and search domains. Node-local DNS and custom resolvers may require different policy destinations.')],
+ ('DNS stops working after a policy rollout','An application loses DNS resolution shortly after a default-deny policy is deployed.',[(0,'Confirm the cluster and namespace containing the affected workload.'),(1,'Compare the Pod labels against namespace policy selectors.'),(2,'Review all selecting egress policies and their allowed DNS destinations.'),(3,'Inspect the actual Pod resolver address and compare it with the policy destinations.')],
+ 'Illustrative findings: a new policy isolates egress and none of the selecting policies permits traffic to the resolver used by the Pod.',
+ 'The policy and resolver evidence identify a specific lead, subject to the networking implementation and any additional cluster-wide rules.',
+ 'After an approved policy correction, perform authorized DNS and application tests and verify the intended restrictions remain effective.',
+ 'Share sanitized selectors, resolver address, relevant rules and timestamps with the network and platform owners.'))
+NEW_GUIDES[-1]['updated']='2026-11-30'
+
+guide('Active Directory account lockout event investigation','Active Directory','Identity & Microsoft 365',
+ 'Trace repeated domain account lockouts through domain controller security events and candidate caller systems.',
+ 'Active Directory domain controllers with Security audit events and PowerShell; viewing Security logs requires appropriate rights and event retention.',
+ 'Replace dc01.example.com and exampleuser with actual approved values. Do not unlock the account, change passwords or share event logs without authorization.',
+ [('Microsoft account lockout event 4740','https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740'),('Get-WinEvent reference','https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent')],[
+ ('Get-ADUser exampleuser -Properties LockedOut','Inspect account state','Confirm the selected account and its current lockout state using the Active Directory module. A current state does not identify the source of earlier attempts.'),
+ ('Get-ADDomainController -Filter *','Identify domain controllers','List the domain controllers available for investigation. Events and replication timing can differ, so record which controller supplied each observation.'),
+ ('Get-WinEvent -ComputerName dc01.example.com -FilterHashtable @{LogName="Security";Id=4740} -MaxEvents 50','Inspect recent lockout events','Review the relevant account, event time and Caller Computer Name on the selected controller. The caller field can be blank or identify an intermediary rather than the original process.'),
+ ('Get-WinEvent -ComputerName dc01.example.com -FilterHashtable @{LogName="Security";Id=4771} -MaxEvents 50','Inspect Kerberos preauthentication failures','Correlate relevant failures with the account and lockout window. Not all authentication failures produce this event, and event data must be interpreted in context.'),
+ ('Get-WinEvent -ComputerName dc01.example.com -FilterHashtable @{LogName="Security";Id=4625} -MaxEvents 50','Inspect failed logons','Compare failed logon events and their source fields with the incident. Relevant events may be recorded on other hosts or controllers depending on the authentication path.')],
+ ('A service account locks repeatedly','An administrator receives repeated lockout alerts after a service account password change.',[(0,'Confirm the account identity and record the current lockout state.'),(1,'Identify relevant domain controllers and their security log retention.'),(2,'Inspect lockout events and record caller fields and event times.'),(3,'Correlate relevant authentication failures and investigate candidate systems with their owners.')],
+ 'Illustrative findings: lockouts recur after a scheduled task runs, and its owner confirms that the task retained an outdated credential.',
+ 'The event timing and independently confirmed task configuration identify the source in this example; a caller field alone does not prove the responsible process.',
+ 'After the service owner updates the credential through the approved process, monitor scheduled runs and lockout events.',
+ 'Share sanitized account, event times and candidate caller details with the identity and service owners without disclosing credentials.'))
+NEW_GUIDES[-1]['updated']='2026-11-30'
+
+guide('OpenZFS degraded pool health investigation','OpenZFS','Infrastructure',
+ 'Inspect pool health, device errors and capacity when an OpenZFS pool reports degraded status.',
+ 'OpenZFS on Linux, including Proxmox VE installations using ZFS; device identifiers and available tools vary.',
+ 'Run with authorized read access on the storage host. Do not clear errors, replace devices or start a scrub before the storage owner reviews evidence.',
+ [('OpenZFS troubleshooting','https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Operations/Troubleshooting.html'),('OpenZFS zpool status','https://openzfs.github.io/openzfs-docs/man/master/8/zpool-status.8.html')],[
+ ('zpool list','Inspect pool capacity and health','Record pool names, allocation, free capacity and health. Pool free space and a specific dataset quota or reservation can differ.'),
+ ('zpool status','Inspect vdev health and errors','Record the pool state, affected device paths and read, write and checksum counters. Error counters identify observations, not necessarily the failing physical component.'),
+ ('zpool status -v','Inspect reported data errors','Review any reported unrecoverable data errors and last scan state. Output may contain sensitive file paths and should be sanitized before escalation.'),
+ ('zfs list','Inspect dataset usage','Compare dataset usage and mount points with the affected pool. Dataset usage does not establish that all files are recoverable or all replicas are healthy.'),
+ ('journalctl -k --since "24 hours ago" --no-pager','Inspect kernel storage events','Correlate device I/O errors, resets and timestamps with pool observations. A cable, controller or device can require separate testing by the storage owner.')],
+ ('A mirrored pool reports degraded','A storage alert reports a degraded pool while virtual machines remain running.',[(0,'Record the affected pool and its current health and capacity.'),(1,'Inspect vdev state and device error counters without clearing them.'),(2,'Review any reported data errors and the most recent scan status.'),(3,'Correlate kernel storage events with the affected device and time window.')],
+ 'Illustrative findings: one mirror member is unavailable and kernel logs show repeated link resets for its storage path.',
+ 'The pool and kernel observations identify a storage path for investigation; they do not establish whether the disk, cable or controller is at fault.',
+ 'After the storage team completes its approved recovery and verification plan, check pool health and recovery-point integrity.',
+ 'Share sanitized pool status, device identifiers and kernel event times with the storage team.'))
+NEW_GUIDES[-1]['updated']='2026-11-30'
+
+guide('Docker container DNS resolution investigation','Docker','Networking',
+ 'Compare container resolver configuration, network membership and upstream responses when container DNS fails.',
+ 'Docker Engine on Linux with a running container; behavior differs between default and custom networks and Docker Desktop.',
+ 'Replace web, appnet and example.com with authorized names. DNS lookups send traffic. Inspect output locally because network configuration can be sensitive.',
+ [('Docker networking and DNS','https://docs.docker.com/engine/network/'),('Docker network inspection','https://docs.docker.com/reference/cli/docker/network/inspect/')],[
+ ('docker context show','Identify the active daemon','Confirm the daemon context before comparing container network details with the host resolver. A remote daemon uses its own host network environment.'),
+ ('docker inspect web --format "{{json .NetworkSettings.Networks}}"','Inspect network membership','Identify the selected container networks and addresses. The network driver and configuration influence service discovery and DNS behavior.'),
+ ('docker network inspect appnet','Inspect the container network','Review the intended custom network and connected containers without sharing the full output publicly. Network membership does not prove that DNS queries succeed.'),
+ ('docker exec web cat /etc/resolv.conf','Inspect container resolver configuration','If cat is available in the running container, record its resolver and search settings. Docker embedded DNS on a custom network commonly uses 127.0.0.11.'),
+ ('docker exec web nslookup example.com','Test an authorized DNS query','If nslookup exists in the container, query an approved name and record the response. A timeout can have multiple causes, including upstream reachability and filtering.')],
+ ('A container cannot resolve an external service','A containerized application cannot resolve a dependency hostname after a network change.',[(0,'Confirm the daemon context and the affected running container.'),(1,'Inspect container network membership and the intended network configuration.'),(2,'Read the container resolver configuration without exposing sensitive network details.'),(3,'Run an approved DNS lookup and compare its response with upstream evidence.')],
+ 'Illustrative findings: the container uses Docker embedded DNS, while the network owner confirms that its configured upstream resolver is unreachable from the daemon host.',
+ 'The upstream connectivity finding is a specific lead. The presence of the embedded resolver address is expected on custom networks and is not itself a failure.',
+ 'After the network owner corrects the confirmed upstream path, repeat the lookup and test the application dependency.',
+ 'Share sanitized network, resolver and query results with the container and network owners.'))
+NEW_GUIDES[-1]['updated']='2026-11-30'
+
+guide('AWS EBS expanded volume filesystem size investigation','AWS','Cloud',
+ 'Compare EBS volume size with Linux block devices, partitions and mounted filesystems after a volume expansion.',
+ 'Linux EC2 instances with EBS volumes; partition, LVM and filesystem layouts vary, and AWS device names can differ from guest names.',
+ 'Use authorized read access to the AWS console and instance. These commands inspect storage and do not resize partitions, logical volumes or filesystems.',
+ [('Extend an EBS filesystem','https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html'),('EBS volume modifications','https://docs.aws.amazon.com/ebs/latest/userguide/monitoring-volume-modifications.html')],[
+ ('lsblk','Inspect block device sizes','Compare the disk and partition sizes reported inside the guest. Map the correct EBS volume to the guest device before drawing conclusions, especially with NVMe devices.'),
+ ('lsblk -f','Inspect filesystem and mount mapping','Identify filesystem types and mount points for the affected device. LVM, encryption and other layers can sit between the disk and mounted filesystem.'),
+ ('df -hT','Inspect mounted filesystem capacity','Record size and filesystem type for the affected mount. This shows filesystem capacity rather than the provisioned EBS device size.'),
+ ('findmnt','Inspect mount sources','Compare the target mount with its source and filesystem type. Confirm the correct mount and namespace before proposing any storage operation.'),
+ ('sudo pvs','Inspect LVM physical volumes when used','On systems with LVM, review physical volume sizes and available extents. This step is not applicable to every volume and requires the relevant LVM tools and permissions.')],
+ ('An expanded volume still shows the old filesystem size','An operator increases an EBS volume but the Linux filesystem reports the original capacity.',[(0,'Map the approved EBS volume to the correct guest block device.'),(1,'Compare the guest disk and partition sizes with the intended EBS size.'),(2,'Identify the filesystem, mount source and any intermediate storage layers.'),(3,'Compare filesystem capacity and applicable LVM physical volume information.')],
+ 'Illustrative findings: the guest sees the larger disk, while its partition and mounted filesystem retain their previous sizes.',
+ 'The observations identify a size mismatch across layers; the safe expansion sequence depends on the actual partition, filesystem and LVM layout.',
+ 'After the owner follows the appropriate AWS and operating system procedure, repeat the size and mount checks and validate application access.',
+ 'Share sanitized volume identification, block layout, filesystem type and capacity evidence with the cloud and storage owners.'))
+NEW_GUIDES[-1]['updated']='2026-11-30'
