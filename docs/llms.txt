@@ -102,7 +102,7 @@ Infrastructure references for servers, storage, databases and automation: HPE an
 - [Docker host disk usage investigation](https://packetly.ly/sheets/docker-host-disk-usage-investigation/): Investigate a full Docker host by comparing filesystem usage, daemon storage and container logging configuration.
 - [Docker network connectivity inspection](https://packetly.ly/sheets/docker-network-connectivity-inspection/): Inspect container network membership, addressing, port publication and bounded application logs.
 - [Docker published port conflict investigation](https://packetly.ly/sheets/docker-published-port-conflict-investigation/): Find which host listener or container owns a port when Docker reports that a published port is already allocated.
-- [Docker volume mount inspection](https://packetly.ly/sheets/docker-volume-mount-inspection/): Trace a container mount to its Docker volume and inspect its driver and attachment.
+- [Docker volume mount inspection](https://packetly.ly/sheets/docker-volume-mount-inspection/): See which volumes and bind mounts a Docker container actually uses. Read docker inspect Mounts output to check the volume name, mount path and write access.
 - [HPE ProLiant iLO health overview](https://packetly.ly/sheets/hpe-proliant-ilo-health-overview/): Read ProLiant health and hardware events through iLO.
 - [Linux disk space and inode investigation](https://packetly.ly/sheets/linux-disk-space-and-inode-investigation/): Distinguish exhausted bytes, exhausted inodes, mount layout and directory growth before deleting any files.
 - [Linux memory pressure investigation](https://packetly.ly/sheets/linux-memory-pressure-investigation/): Compare available memory, swap, process usage and kernel messages when a Linux host slows down.
