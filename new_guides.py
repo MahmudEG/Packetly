@@ -1022,21 +1022,21 @@ guide('Active Directory domain controller discovery','Active Directory','Identit
 NEW_GUIDES[-1]['updated']='2026-11-13'
 
 guide('Docker volume mount inspection','Docker','Infrastructure',
- 'Trace a container mount to its Docker volume and inspect its driver and attachment.',
+ 'See which volumes and bind mounts a Docker container actually uses. Read docker inspect Mounts output to check the volume name, mount path and write access.',
  'Docker Engine CLI with read access to the intended daemon; bind mounts and volumes are distinct mount types.',
  'Confirm the Docker context and replace web and app-data with the actual container and volume. Inspect output can contain internal paths and configuration; these commands do not remove data.',
  [('Docker volume list','https://docs.docker.com/reference/cli/docker/volume/ls/'),('Docker volume inspect','https://docs.docker.com/reference/cli/docker/volume/inspect/'),('Docker volumes','https://docs.docker.com/engine/storage/volumes/'),('Docker container inspect','https://docs.docker.com/reference/cli/docker/container/inspect/')],[
  ('docker context show','Confirm the Docker context','Compare the active context with the incident environment. A similarly named volume can exist on another daemon; check for endpoint overrides before interpreting results.'),
  ('docker volume ls','List volumes on the daemon','Find the exact volume name and driver. Listing a volume does not prove that a particular container uses it or that its application data is current.'),
  ('docker volume inspect app-data','Inspect the selected volume','Record the exact name, driver, scope and mountpoint. Driver behavior varies, and the daemon host mountpoint is not necessarily a path on a Docker Desktop client.'),
- ('docker inspect --format "{{json .Mounts}}" web','Inspect container mount attachments','Compare mount type, source or volume name, destination and read-write state. Bind mounts use host paths while Docker-managed volumes are identified by volume names.'),
+ ('docker inspect --format "{{json .Mounts}}" web','Inspect container mount attachments','In the Mounts output, find the Destination your app reads, such as /var/lib/app. If Type is volume, compare Name with the intended volume, such as app-data. If Type is bind, compare Source with the expected path on the Docker daemon host. RW false means the container mounted it read-only. An empty array means Docker reports no mounts for that container.'),
  ('docker ps -a --filter volume=app-data','List containers referencing the volume','Compare container IDs and names with the expected workload. A reference does not establish that a service is healthy or that the application is writing to the expected path.')],
  ('Application data looks empty after recreation','A newly recreated container starts, but the application displays no previous data.',[(0,'Confirm the CLI targets the intended Docker daemon.'),(1,'Identify the exact volume name expected for the application.'),(3,'Compare the recreated container mount destination and volume name with the expected configuration.'),(4,'Check which containers reference the original named volume.')],
  'Illustrative findings: the old container references app-data, while the replacement mounts a differently named volume.',
  'The mount mismatch explains why the replacement sees a different data location in this example. Do not delete either volume; verify the authoritative data and deployment configuration first.',
  'After the owner corrects the approved deployment, verify the mount and application data through its normal read path and backup procedures.',
  'Provide daemon context, container IDs, volume names and mount destinations to the application owner without sharing data contents.'))
-NEW_GUIDES[-1]['updated']='2026-11-13'
+NEW_GUIDES[-1]['updated']='2026-12-01'
 
 guide('Kubernetes cluster DNS service investigation','Kubernetes','Cloud',
  'Inspect the cluster DNS Service, EndpointSlices, DNS pods and logs when workloads cannot resolve names.',
