@@ -137,7 +137,7 @@ Network references for Cisco, Juniper, FortiGate, HPE Aruba, Ubiquiti, curl and 
 - [DNS record investigation with dig](https://packetly.ly/sheets/dns-record-investigation-with-dig/): Compare DNS answers, authoritative servers, response codes and TCP fallback using dig.
 - [DNSSEC validation failure troubleshooting with dig](https://packetly.ly/sheets/dnssec-validation-failure-troubleshooting-with-dig/): Compare DNSSEC validation responses, delegation signer records and zone keys when a resolver returns SERVFAIL.
 - [Docker container DNS resolution investigation](https://packetly.ly/sheets/docker-container-dns-resolution-investigation/): Compare container resolver configuration, network membership and upstream responses when container DNS fails.
-- [FortiGate routing & ARP](https://packetly.ly/sheets/fortigate-routing-arp/): Follow a packet from its next hop to the routing table.
+- [FortiGate routing & ARP](https://packetly.ly/sheets/fortigate-routing-arp/): Show the FortiGate ARP table with get system arp. Check the next-hop IP, MAC address and interface, then compare them with the selected route.
 - [HTTP and TLS troubleshooting with curl](https://packetly.ly/sheets/http-and-tls-troubleshooting-with-curl/): Separate DNS, TCP, certificate validation, redirects and HTTP status with bounded curl requests.
 - [Juniper Junos CLI essentials](https://packetly.ly/sheets/juniper-junos-cli-essentials/): Get oriented in Junos operational mode and inspect the chassis.
 - [Juniper routes and neighbor checks](https://packetly.ly/sheets/juniper-routes-and-neighbor-checks/): Inspect routes, ARP entries and discovered neighbors in Junos.
