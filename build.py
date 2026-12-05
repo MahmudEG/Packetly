@@ -16,7 +16,7 @@ C='https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9400/software/rele
 specs=[
 ('FortiGate CLI essentials','Fortinet','Cybersecurity','The everyday commands for finding your way around a FortiGate.','get system status|Identify firmware and device information;get system performance status|Inspect CPU, memory and uptime;get system interface|Inspect interface information;get system arp|Inspect learned IPv4 neighbors;get router info routing-table all|Inspect active routes'),
 ('Cisco IOS essentials','Cisco','Networking','Get oriented, inspect interfaces, and understand your device.','show version|Identify software and device information;show ip interface brief|Check interface addresses and status;show interfaces|Inspect interface counters;show running-config|Review active configuration;show inventory|List hardware inventory'),
-('FortiGate routing & ARP','Fortinet','Networking','Follow a packet from its next hop to the routing table.','get router info routing-table all|Inspect active routes;get system arp|Resolve local neighbors;diagnose ip arp list|Inspect detailed ARP entries;diagnose ip route list|Inspect kernel routes'),
+('FortiGate routing & ARP','Fortinet','Networking','Show the FortiGate ARP table with get system arp. Check the next-hop IP, MAC address and interface, then compare them with the selected route.','get router info routing-table all|Inspect active routes;get system arp|Show the FortiGate ARP table;diagnose ip arp list|Inspect the ARP cache in more detail;diagnose ip route list|Inspect kernel routes'),
 ('Cisco interface diagnostics','Cisco','Networking','Find link failures and read the counters that matter.','show ip interface brief|Summarize interface state;show interfaces status|Inspect switch port status;show interfaces counters errors|Inspect switch errors;show interfaces description|Inspect configured descriptions'),
 ('FortiGate VPN health','Fortinet','Cybersecurity','Inspect IPsec tunnel health and security associations.','get vpn ipsec tunnel summary|Summarize tunnel state;diagnose vpn tunnel list|Inspect IPsec tunnel details;diagnose vpn ike gateway list|Inspect IKE gateways;diagnose vpn ipsec status|Inspect IPsec status'),
 ('Cisco VLANs & trunks','Cisco','Networking','Understand access VLANs, tagged links, and Layer 2 boundaries.','show vlan brief|Inspect VLAN membership;show interfaces trunk|Inspect trunk status;show interfaces switchport|Inspect switchport settings;show spanning-tree|Inspect spanning tree state'),
@@ -32,7 +32,7 @@ for i,(title,vendor,cat,desc,rows) in enumerate(specs):
  data.append(dict(id=slug,title=title,vendor=vendor,category=cat,description=desc,rows=[x.split('|') for x in rows.split(';')],source=F if vendor=='Fortinet' else C if vendor=='Cisco' else 'https://man7.org/linux/man-pages/man8/ip.8.html' if vendor=='Linux' else 'https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html',level='Beginner',time=4+i%4))
 for s in data:
  s['product']='FortiGate' if s['vendor']=='Fortinet' else s['vendor']
- s['updated']='2026-11-02'
+ s['updated']='2026-12-05' if s['id'] == 'fortigate-routing-arp' else '2026-11-02'
 data.extend(GUIDES)
 enrich(data)
 apply_foundation_review(data)

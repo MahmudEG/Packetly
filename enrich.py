@@ -6,7 +6,7 @@ from new_guides import NEW_GUIDES
 import math
 
 BASE_NOTES = {
-    'get system arp': 'Match the directly connected next hop to its IP and MAC address. Entries can age out when idle; a missing entry alone does not prove a fault. Compare the relevant interface and generate only an approved test before sampling again.',
+    'get system arp': 'If the selected route uses gateway 192.0.2.1 on port2, look for 192.0.2.1 under Address and port2 under Interface. Hardware Addr is the MAC address FortiGate learned for that gateway. For a directly connected destination, look up the destination IP itself. Entries can age out, so a missing row alone does not establish a fault.',
     'show inventory': 'Record chassis, module and transceiver identities so the incident is tied to the correct hardware. Inventory presence does not establish operational health. Serial numbers can be sensitive; retain them in the internal ticket only.',
     'diagnose ip route list': 'Inspect the kernel forwarding entries for the affected destination and compare them with the routing-table output. Note prefix, interface and gateway. Differences require checking the active VDOM and routing context before drawing conclusions.',
     'diagnose vpn ipsec status': 'Inspect IPsec processing statistics and compare two timed samples during an approved test. Global counters may include multiple tunnels; correlate them with the named tunnel details instead of treating them as proof about one connection.',
