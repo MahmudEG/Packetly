@@ -235,6 +235,8 @@ for s in data:
            '<span>/</span>' + e(s['title']) + '</nav>'
            '<h1>' + e(s['title']) + ' cheat sheet</h1>'
            '<p>' + e(s['description']) + '</p>')
+    if s.get('editorialReview'):
+        art += '<p>Reviewed by <a href="/editorial/">Packetly editorial</a>.</p>'
     if practice_link := s.get('practiceLink'):
         art += ('<p><a href="' + e(practice_link['url']) + '">'
                 + e(practice_link['label']) + '</a></p>')

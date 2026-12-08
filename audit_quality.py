@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import json
 import re
-from foundation_review import REVIEWS
+from foundation_review import DEFAULT_REVIEW_DATE, REVIEWS
 
 root = Path('docs')
 expected = b'google.com, pub-4081538671702116, DIRECT, f08c47fec0942fa0\n'
@@ -48,7 +48,7 @@ for sheet in sheets:
         case = sheet['case']
         assert all(case.get(field) for field in ('evidence', 'interpretation', 'verification', 'escalation'))
         assert all(step['detail'] not in sheet['walkthrough'] for step in case['steps']), sheet['id']
-        assert sheet['updated'] == '2026-11-25'
+        assert sheet['updated'] == REVIEWS[sheet['id']].get('updated', DEFAULT_REVIEW_DATE)
     assert len(re.findall(r'adsbygoogle\.js\?client=ca-pub-4081538671702116', body)) == 1
     assert 'google-adsense-account" content="ca-pub-4081538671702116"' in body
 
