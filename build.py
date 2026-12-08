@@ -4,6 +4,7 @@ guides.py holds the long-form field guides, pages.py the standalone page copy.
 docs/app.js, docs/fx.js, docs/style.css and docs/consent.js are hand-authored and
 are not written by this script; everything else under docs/ is generated.
 """
+import hashlib
 import json, pathlib, html, re
 from guides import GUIDES
 from pages import INFO
@@ -90,7 +91,8 @@ GTAG = ('<script async src="https://www.googletagmanager.com/gtag/js?id=G-QG6N52
         "<script>gtag('js',new Date());gtag('config','G-QG6N52FTQC');</script>")
 ADS = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
        '?client=ca-pub-4081538671702116" crossorigin="anonymous"></script>')
-ASSETS = ('<link rel="stylesheet" href="/style.css"><script defer src="/data.js"></script>'
+STYLE_VERSION = hashlib.sha256((p / 'style.css').read_bytes()).hexdigest()[:12]
+ASSETS = (f'<link rel="stylesheet" href="/style.css?v={STYLE_VERSION}"><script defer src="/data.js"></script>'
           '<script defer src="/app.js"></script><script defer src="/fx.js"></script>'
           '<script defer src="/consent.js"></script>')
 
