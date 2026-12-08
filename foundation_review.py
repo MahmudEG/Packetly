@@ -1,10 +1,54 @@
-"""Specific teaching findings for the introductory guides, reviewed 2026-11-25.
+"""Specific teaching findings for Packetly field guides.
 
 All observations are constructed examples. No device access or lab execution is
 implied. These cases teach how to discriminate between competing explanations.
 """
 
+DEFAULT_REVIEW_DATE = '2026-11-25'
+
 REVIEWS = {
+ 'windows-network-troubleshooting': {
+  'source': {'label': 'Microsoft Test-NetConnection reference', 'url': 'https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection'},
+  'updated': '2026-12-08',
+  'evidence': 'Example observations: Wi-Fi is up, the workstation is on its expected subnet, and the configured DNS server returns 192.0.2.80 for the internal site. Test-NetConnection reports RemoteAddress 192.0.2.80 and TcpTestSucceeded False from that workstation.',
+  'interpretation': 'The name resolved to the intended address in this test. The TCP connection failed before TLS or application sign-in. Compare port 443 from a known-good machine on the same subnet. If both fail, ask the service owner to check the listener and the shared path. If only the affected machine fails, compare its route and endpoint policy.',
+  'verification': 'From the affected workstation, repeat name resolution and the port 443 test. Then load the original URL and confirm that the app and certificate are the expected ones.',
+  'details': [
+   'Identify the Wi-Fi adapter that carried the failing connection. An unplugged Ethernet adapter is incidental in this case.',
+   'Record the Wi-Fi address, default gateway and subnet before comparing the affected machine with a working one.',
+   'Write down the answer 192.0.2.80 and confirm it with the service owner before treating DNS as healthy for this attempt.',
+   'Check RemoteAddress alongside TcpTestSucceeded. The failure is useful only if the test reached for the same address that DNS returned.',
+   'Record the DNS servers on Wi-Fi for the handoff. A server configured on an inactive adapter does not explain this lookup.',
+  ],
+ },
+ 'active-directory-replication-health': {
+  'source': {'label': 'Microsoft replication error 1722 troubleshooting', 'url': 'https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/replication-error-1722-rpc-server-unavailable'},
+  'updated': '2026-12-08',
+  'evidence': 'Example observations: SITE-B-DC01 shows three consecutive inbound failures from SITE-A-DC01 for the domain partition. The last attempt reports 1722 and the last success was before the attribute change. Other inbound partners on SITE-B-DC01 show recent success.',
+  'interpretation': 'The failed inbound path could explain why the attribute at Site B is stale. Error 1722 identifies an RPC connectivity failure, but the error alone does not locate the cause. Start from the destination controller and check how it resolves the source and whether the documented AD replication path is reachable. Compare the affected partner with one that still succeeds.',
+  'verification': 'After the responsible team corrects the cause, confirm a new successful inbound attempt for the same partner and partition. Read the same attribute from both controllers and compare values.',
+  'details': [
+   'Identify which controller has the old value. Record both controllers and their sites before interpreting a domain-wide summary.',
+   'Use the summary to see whether the incident is isolated to Site B or appears across multiple destinations.',
+   'Read the inbound neighbor entry on SITE-B-DC01. Record the source controller, domain partition and last success together.',
+   'Use partner metadata to check the same inbound path. A healthy configuration partition does not validate the domain partition.',
+   'Compare the recorded failure count with the time the attribute changed. Keep 1722 in the handoff for the team tracing DNS and RPC reachability.',
+  ],
+ },
+ 'entra-id-sign-in-investigation': {
+  'source': {'label': 'Microsoft Conditional Access sign-in troubleshooting', 'url': 'https://learn.microsoft.com/en-us/entra/identity/conditional-access/troubleshoot-conditional-access'},
+  'updated': '2026-12-08',
+  'evidence': 'Example observations: the interactive sign-in for the reporting app shows a successful password step and error 53003. The Conditional Access tab shows Failure for an enabled policy requiring a compliant device. A separate report-only policy also shows a failed evaluation.',
+  'interpretation': 'The enabled compliance policy is the relevant enforcement result for this event. Check whether the sign-in recorded the expected device ID and whether its compliance state matches the device inventory. The report-only result helps explain what a future policy would do. The identity owner can verify the approved access path with the user.',
+  'verification': 'Have the user retry through the approved access path. Compare the new event for the same app and resource, and confirm that the intended policy grants access.',
+  'details': [
+   'Select the tenant that owns the app and look for an interactive sign-in near the reported time.',
+   'Match the app and resource as well as the user. Save the timestamp and correlation ID for this one attempt.',
+   'Read the password step and the overall result together. Keep the successful step and the 53003 error in the incident note.',
+   'Find the enabled policy with Failure and read its compliance requirement. Record the report-only evaluation separately.',
+   'Give the identity owner the event and device identifiers through the approved support channel so they can compare the recorded compliance state.',
+  ],
+ },
  'fortigate-cli-essentials': {
   'evidence': 'Example observations: users report a short interruption at 09:10. A resource sample at 09:20 is normal, the expected default route is present, and the inspected interfaces are enabled. No resource sample or interface history from 09:10 has been collected.',
   'interpretation': 'The later healthy snapshot cannot explain the earlier interruption. The useful result is a gap in the incident timeline. Collect interface events and monitoring samples around 09:10, then separate a forwarding interruption from a resource problem. A present default route describes the current routing decision; it does not validate upstream DNS or the application.',
@@ -154,7 +198,11 @@ def apply_foundation_review(sheets):
         case['escalation'] = ('Include the affected source and destination, collection times, relevant device release, '
                               'the observations above and the remaining untested boundary. Remove sensitive identifiers '
                               'before sharing outside the responsible support team.')
-        sheet['updated'] = '2026-11-25'
+        sheet['updated'] = review.get('updated', DEFAULT_REVIEW_DATE)
+        if source := review.get('source'):
+            sheet.setdefault('sources', []).append(source)
+        if 'updated' in review:
+            sheet['editorialReview'] = True
         if sheet['id'] == 'cloud-network-fundamentals':
             sheet['prerequisites'] = ('Sketch the source workload, destination service, address ranges and required port. '
                                       'Use the provider-specific documentation for your environment; the reference rows '
