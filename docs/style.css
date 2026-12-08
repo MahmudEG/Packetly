@@ -15,6 +15,9 @@
 .fx-progress{position:fixed;left:0;right:0;top:0;z-index:80;height:2px;background:linear-gradient(90deg,transparent,var(--lime));box-shadow:0 0 12px var(--lime);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
 /* Hero: a perspective grid floor, staged entrance, flip-up words and a shine across the emphasis. */
 .hero{position:relative;isolation:isolate}.hero:before{content:"";position:absolute;left:-42px;right:-42px;bottom:-80px;height:250px;z-index:-1;pointer-events:none;background-image:linear-gradient(color-mix(in srgb,var(--lime) 18%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--lime) 18%,transparent) 1px,transparent 1px);background-size:46px 46px;transform:perspective(420px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);mask-image:linear-gradient(to top,#000 5%,transparent 85%);opacity:.6;animation:fx-floor 5s linear infinite}
+@media (max-width: 600px) {
+  .hero:before { left: 0; right: 0; }
+}
 @keyframes fx-floor{to{background-position:0 46px}}
 .hero .eyebrow,.hero>div>p,.hero .stats,.detail .eyebrow,.detail .intro,.detail>.stats,.detail>.back{animation:fx-rise .7s cubic-bezier(.2,.8,.2,1) backwards}.hero>div>p,.detail .intro{animation-delay:.45s}.hero .stats,.detail>.stats{animation-delay:.6s}
 .network{animation:fx-zoom 1.1s cubic-bezier(.2,.8,.2,1) .2s backwards}
