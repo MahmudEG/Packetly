@@ -368,7 +368,12 @@ for name, copy in INFO.items():
     crumbs = ld({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'All cheat sheets', 'item': BASE + '/'},
         {'@type': 'ListItem', 'position': 2, 'name': title}]})
-    art += '<p><a href="https://github.com/MahmudEG/Packetly">Public source and revision history</a> · <a href="https://github.com/MahmudEG/Packetly/issues">Corrections and topic requests</a></p>'
+    if name in ('about', 'editorial', 'contact'):
+        art += ('<p class="info-links"><a href="https://github.com/MahmudEG/Packetly">Public source and revision history</a>'
+                ' · <a href="https://github.com/MahmudEG/Packetly/issues">Corrections and topic requests</a></p>')
+    if name == 'privacy':
+        art += ('<p class="info-links"><a href="https://policies.google.com/technologies/partner-sites">How Google uses site data</a>'
+                ' · <a href="https://adssettings.google.com/">Google advertising preferences</a></p>')
     (d / 'index.html').write_text(
         page(title.rstrip('.') + ' | Packetly', INFO_DESC[name], '/' + name + '/', art, crumbs),
         encoding='utf-8')

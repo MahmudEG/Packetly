@@ -14,7 +14,7 @@ Cloud references for Azure, AWS, Kubernetes and Terraform: inventory, virtual ne
 - [AWS EC2 network path inspection](https://packetly.ly/sheets/aws-ec2-network-path-inspection/): Connect AWS identity, instance state, subnets, route tables, security groups and network ACLs in one inspection workflow.
 - [AWS EC2 status check failure investigation](https://packetly.ly/sheets/aws-ec2-status-check-failure-investigation/): Distinguish EC2 system, instance and attached EBS status check failures before selecting a recovery path.
 - [Azure subscription and resource inventory](https://packetly.ly/sheets/azure-subscription-and-resource-inventory/): Check CLI context and inventory resources in the intended subscription.
-- [Azure virtual network inspection](https://packetly.ly/sheets/azure-virtual-network-inspection/): Inspect virtual networks, subnets and security group inventory.
+- [Azure virtual network inspection](https://packetly.ly/sheets/azure-virtual-network-inspection/): When an Azure workload cannot reach a private endpoint, identify the source subnet and collect its routing and security context.
 - [Cloud network fundamentals](https://packetly.ly/sheets/cloud-network-fundamentals/): Connect subnets, routes, security rules, and DNS into one model.
 - [Cloudflare 522 origin timeout investigation](https://packetly.ly/sheets/cloudflare-522-origin-timeout-investigation/): Investigate Cloudflare 522 origin connection timeouts using response headers and origin-side evidence.
 - [Cloudflare Tunnel error 1033 connector investigation](https://packetly.ly/sheets/cloudflare-tunnel-error-1033-connector-investigation/): Investigate Cloudflare Tunnel error 1033 by checking connector state, logs and network discovery.
@@ -64,7 +64,7 @@ Everyday troubleshooting references for Windows and Linux hosts: addressing, DNS
 - [Windows DNS resolution investigation](https://packetly.ly/sheets/windows-dns-resolution-investigation/): Separate resolver selection, stale cache, missing records and service reachability in a Windows DNS incident.
 - [Windows TCP listener and process investigation](https://packetly.ly/sheets/windows-tcp-listener-and-process-investigation/): Map a TCP listener to its owning process and compare local binding with a remote connectivity test.
 - [Windows network troubleshooting](https://packetly.ly/sheets/windows-network-troubleshooting/): When a Windows PC cannot open an HTTPS site, use Resolve-DnsName and Test-NetConnection to find out whether name resolution or the TCP connection failed.
-- [Windows services and event logs](https://packetly.ly/sheets/windows-services-and-event-logs/): Build a focused picture of service state and recent system errors.
+- [Windows services and event logs](https://packetly.ly/sheets/windows-services-and-event-logs/): When a Windows service is stopped, compare its current state with the System event log to establish when it failed.
 - [Windows time synchronization investigation](https://packetly.ly/sheets/windows-time-synchronization-investigation/): Inspect time source, synchronization status, peer configuration and measured offset before forcing a clock change.
 
 ### [Identity & Microsoft 365 cheat sheets](https://packetly.ly/topics/identity-microsoft-365/)
@@ -74,14 +74,14 @@ Identity and Microsoft 365 references for Active Directory, Entra ID, Microsoft 
 - [Active Directory account lockout event investigation](https://packetly.ly/sheets/active-directory-account-lockout-event-investigation/): Trace repeated domain account lockouts through domain controller security events and candidate caller systems.
 - [Active Directory domain controller discovery](https://packetly.ly/sheets/active-directory-domain-controller-discovery/): Inspect domain controller discovery, DNS service records and site selection from a Windows client.
 - [Active Directory replication health](https://packetly.ly/sheets/active-directory-replication-health/): When a directory change reaches only one domain controller, use repadmin /showrepl to identify the inbound partner, partition and last successful replication.
-- [Active Directory users and groups](https://packetly.ly/sheets/active-directory-users-and-groups/): Inspect domain identity, user status and group membership using RSAT.
-- [Entra ID devices and tenant overview](https://packetly.ly/sheets/entra-id-devices-and-tenant-overview/): Inspect tenant context, device identities and join state without changing access.
+- [Active Directory users and groups](https://packetly.ly/sheets/active-directory-users-and-groups/): Trace a Windows user’s access through Active Directory group nesting with RSAT, including which memberships are direct.
+- [Entra ID devices and tenant overview](https://packetly.ly/sheets/entra-id-devices-and-tenant-overview/): When a Windows device keeps prompting for sign-in, compare the Entra device record with dsregcmd join and SSO state.
 - [Entra ID sign-in investigation](https://packetly.ly/sheets/entra-id-sign-in-investigation/): When a user passes authentication but an app still denies access, check the Entra sign-in event for the policy that enforced the block.
-- [Exchange Online mailbox inspection](https://packetly.ly/sheets/exchange-online-mailbox-inspection/): Connect to Exchange Online and review mailbox identity and quotas.
+- [Exchange Online mailbox inspection](https://packetly.ly/sheets/exchange-online-mailbox-inspection/): When a sender suspects a full Exchange Online mailbox, compare current mailbox usage with the prohibit-send quota.
 - [Exchange Online message tracing](https://packetly.ly/sheets/exchange-online-message-tracing/): Trace a recent sender and examine the events for a specific message.
 - [Microsoft Entra Conditional Access sign-in diagnosis](https://packetly.ly/sheets/microsoft-entra-conditional-access-sign-in-diagnosis/): Use sign-in logs and policy results to investigate why a Conditional Access policy blocked an application sign-in.
 - [Microsoft Entra guest MFA registration failure investigation](https://packetly.ly/sheets/microsoft-entra-guest-mfa-registration-failure-investigation/): Investigate guest user MFA registration failures using resource tenant sign-in logs and authentication method policy.
-- [Microsoft Graph connection and user lookup](https://packetly.ly/sheets/microsoft-graph-connection-and-user-lookup/): Connect to the correct tenant and inspect directory user records.
+- [Microsoft Graph connection and user lookup](https://packetly.ly/sheets/microsoft-graph-connection-and-user-lookup/): Confirm which Microsoft Graph tenant PowerShell is querying before using a user lookup to diagnose a missing account.
 - [Microsoft Graph query and paging basics](https://packetly.ly/sheets/microsoft-graph-query-and-paging-basics/): Find users with server-side filters and handle complete result sets.
 - [Microsoft Intune device compliance failure investigation](https://packetly.ly/sheets/microsoft-intune-device-compliance-failure-investigation/): Trace a noncompliant device through check-in, assigned policies and individual setting results.
 - [Windows Group Policy application investigation](https://packetly.ly/sheets/windows-group-policy-application-investigation/): Compare endpoint policy results, processing events, domain GPO inventory, OU inheritance and configured settings.
@@ -139,7 +139,7 @@ Network references for Cisco, Juniper, FortiGate, HPE Aruba, Ubiquiti, curl and 
 - [Docker container DNS resolution investigation](https://packetly.ly/sheets/docker-container-dns-resolution-investigation/): Compare container resolver configuration, network membership and upstream responses when container DNS fails.
 - [FortiGate routing & ARP](https://packetly.ly/sheets/fortigate-routing-arp/): Show the FortiGate ARP table with get system arp. Check the next-hop IP, MAC address and interface, then compare them with the selected route.
 - [HTTP and TLS troubleshooting with curl](https://packetly.ly/sheets/http-and-tls-troubleshooting-with-curl/): Separate DNS, TCP, certificate validation, redirects and HTTP status with bounded curl requests.
-- [Juniper Junos CLI essentials](https://packetly.ly/sheets/juniper-junos-cli-essentials/): Get oriented in Junos operational mode and inspect the chassis.
+- [Juniper Junos CLI essentials](https://packetly.ly/sheets/juniper-junos-cli-essentials/): When monitoring reports a Junos device offline, use the console to check uptime, management interface state and chassis alarms.
 - [Juniper routes and neighbor checks](https://packetly.ly/sheets/juniper-routes-and-neighbor-checks/): Inspect routes, ARP entries and discovered neighbors in Junos.
 - [Junos EX VLAN and MAC learning investigation](https://packetly.ly/sheets/junos-ex-vlan-and-mac-learning-investigation/): Trace an access VLAN and learned MAC addresses on a Juniper EX switch using read-only operational commands.
 - [Linux IPv6 host path inspection](https://packetly.ly/sheets/linux-ipv6-host-path-inspection/): Inspect IPv6 addresses, route selection, neighbors and listeners on a Linux host.

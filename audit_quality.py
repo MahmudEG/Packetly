@@ -44,10 +44,10 @@ for sheet in sheets:
     assert parser.source_links and len(set(parser.source_links)) == len(parser.source_links), sheet['id']
     assert sheet['source'] in parser.source_links, sheet['id']
     assert 'Fictional teaching scenario' in body, sheet['id']
+    assert all(step['detail'] not in sheet['walkthrough'] for step in sheet['case']['steps']), sheet['id']
     if sheet['id'] in REVIEWS:
         case = sheet['case']
         assert all(case.get(field) for field in ('evidence', 'interpretation', 'verification', 'escalation'))
-        assert all(step['detail'] not in sheet['walkthrough'] for step in case['steps']), sheet['id']
         assert sheet['updated'] == REVIEWS[sheet['id']].get('updated', DEFAULT_REVIEW_DATE)
     assert len(re.findall(r'adsbygoogle\.js\?client=ca-pub-4081538671702116', body)) == 1
     assert 'google-adsense-account" content="ca-pub-4081538671702116"' in body

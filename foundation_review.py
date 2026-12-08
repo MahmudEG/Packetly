@@ -4,6 +4,8 @@ All observations are constructed examples. No device access or lab execution is
 implied. These cases teach how to discriminate between competing explanations.
 """
 
+from editorial_case_notes import CASE_NOTES, REVIEW_DATE
+
 DEFAULT_REVIEW_DATE = '2026-11-25'
 
 REVIEWS = {
@@ -183,6 +185,12 @@ REVIEWS = {
   ],
  },
 }
+for slug, (evidence, interpretation, verification, details) in CASE_NOTES.items():
+    assert slug not in REVIEWS, slug
+    REVIEWS[slug] = dict(updated=REVIEW_DATE, evidence=evidence,
+                         interpretation=interpretation, verification=verification,
+                         details=details)
+
 
 def apply_foundation_review(sheets):
     for sheet in sheets:
