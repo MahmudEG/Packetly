@@ -11,5 +11,19 @@
 <p>The network address is 192.0.2.64 and the broadcast address is 192.0.2.127. On a conventional LAN, hosts can use 192.0.2.65 through 192.0.2.126.</p>
 <h2>What changes for /31 and /32?</h2>
 <p>A /31 on a point-to-point link uses both addresses as endpoints. A /32 identifies one address, commonly used in a host route. The calculator handles these prefixes separately.</p>
+<h2>Common IPv4 CIDR prefixes</h2>
+<p>The prefix counts the network bits. The remaining bits determine the address count: 2<sup>(32 − prefix)</sup>. On conventional subnets from /24 through /30, the network and broadcast addresses are reserved, leaving two fewer host addresses.</p>
+<div class="cidr-table-wrap"><table><caption>IPv4 prefix, subnet mask and address capacity</caption><thead><tr><th scope="col">Prefix</th><th scope="col">Subnet mask</th><th scope="col">Total addresses</th><th scope="col">Usable addresses</th></tr></thead><tbody>
+<tr><th scope="row">/24</th><td>255.255.255.0</td><td>256</td><td>254</td></tr>
+<tr><th scope="row">/25</th><td>255.255.255.128</td><td>128</td><td>126</td></tr>
+<tr><th scope="row">/26</th><td>255.255.255.192</td><td>64</td><td>62</td></tr>
+<tr><th scope="row">/27</th><td>255.255.255.224</td><td>32</td><td>30</td></tr>
+<tr><th scope="row">/28</th><td>255.255.255.240</td><td>16</td><td>14</td></tr>
+<tr><th scope="row">/29</th><td>255.255.255.248</td><td>8</td><td>6</td></tr>
+<tr><th scope="row">/30</th><td>255.255.255.252</td><td>4</td><td>2</td></tr>
+<tr><th scope="row">/31</th><td>255.255.255.254</td><td>2</td><td>2 on point-to-point links</td></tr>
+<tr><th scope="row">/32</th><td>255.255.255.255</td><td>1</td><td>1 address</td></tr>
+</tbody></table></div>
+<p>For example, a /26 contains 64 addresses, and boundaries advance in blocks of 64 in the final octet: .0, .64, .128 and .192. A /31 is different from a conventional LAN subnet: <a href="https://www.rfc-editor.org/rfc/rfc3021">RFC 3021</a> specifies that both addresses on a point-to-point link are endpoints.</p>
 <p><a href="/sheets/cloud-network-fundamentals/">Cloud network fundamentals</a> · <a href="/sheets/cisco-routing-basics/">Cisco routing basics</a> · <a href="https://www.rfc-editor.org/rfc/rfc3021">RFC 3021 on point-to-point links</a></p>
 </article>

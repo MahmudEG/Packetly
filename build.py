@@ -394,7 +394,13 @@ for cat in sorted(groups):
            + e(cat) + '</nav><h1>' + e(title) + '</h1><p>' + e(desc) + '</p>'
            '<p>' + str(len(sheets_in)) + ' free reference'
            + ('s' if len(sheets_in) != 1 else '') + ' in this topic. Each lists the command, '
-           'what it inspects and how to read the result.</p><ul>')
+           'what it inspects and how to read the result.</p>')
+    if cat == 'Networking':
+        art += ('<nav class="related-static"><h2>IPv4 subnet tool</h2><ul><li>'
+                '<a href="' + SUBNET_CALCULATOR + '">IPv4 subnet calculator</a> — '
+                'Calculate a network, broadcast and host range from an IPv4 CIDR prefix, '
+                'including /31 point-to-point links.</li></ul></nav>')
+    art += '<ul>'
     for s in sheets_in:
         art += ('<li><a href="/sheets/' + s['id'] + '/">' + e(s['title']) + '</a> \u2014 '
                 + e(s['description']) + '</li>')
@@ -446,8 +452,9 @@ smb_dir.mkdir(parents=True, exist_ok=True)
     '<link rel="stylesheet" href="/smb-triage.css"><script defer src="/smb-triage.js"></script>'
 ), encoding='utf-8')
 
-urls = ([('/', UPDATED), (tool_path, '2026-11-23'), (SMB_PLANNER, '2026-11-25')]
-        + [('/topics/%s/' % SLUG[c], max(s['updated'] for s in groups[c]))
+urls = ([('/', UPDATED), (tool_path, '2026-12-10'), (SMB_PLANNER, '2026-11-25')]
+        + [('/topics/%s/' % SLUG[c], '2026-12-10' if c == 'Networking'
+            else max(s['updated'] for s in groups[c]))
            for c in sorted(groups)]
         + [('/sheets/%s/' % s['id'], s['updated']) for s in data]
         + [('/%s/' % n, UPDATED) for n in INFO])
