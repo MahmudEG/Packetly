@@ -187,7 +187,7 @@ REVIEWS = {
 }
 for slug, (evidence, interpretation, verification, details) in CASE_NOTES.items():
     assert slug not in REVIEWS, slug
-    REVIEWS[slug] = dict(updated=REVIEW_DATE, evidence=evidence,
+    REVIEWS[slug] = dict(updated='2026-12-13' if slug == 'dell-data-domain-capacity-and-health' else REVIEW_DATE, evidence=evidence,
                          interpretation=interpretation, verification=verification,
                          details=details)
 
