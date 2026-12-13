@@ -231,13 +231,14 @@ CASE_NOTES = {
         ],
     ),
     'dell-data-domain-capacity-and-health': (
-        'The filesystem is available and the Active Tier reports 180 GiB free. Three comparable samples show increasing physical usage, and a capacity alert overlaps the failed backup window.',
-        'The trend and alert make capacity a candidate cause. Match the backup job error and timing before concluding that storage is responsible, and give the owner the recent free-space trend.',
-        'After the owner resolves the confirmed cause, run a scoped backup check and compare available space and alerts again.',
+        'Fictional example observations: the filesystem is available and Active Tier free space declines across three comparable samples. The recent Written compression factor is lower than the Currently Used factor, and a capacity alert overlaps the failed backup window.',
+        'The capacity trend and lower recent reduction factor could explain faster physical growth, but neither alone proves why the backup failed. Compare the same workloads and time windows, then correlate the backup job and alert timestamps. Keep physical free space separate from the compression ratio.',
+        'After the storage owner resolves the confirmed cause, repeat a scoped backup and collect space, compression and alert output at comparable points in the cycle. Confirm the original job completes and the physical capacity trend stabilizes.',
         [
             'Record the DD OS build for the matching reference and escalation.',
             'Confirm the filesystem is online during this observation.',
             'Record available physical capacity at comparable points in the backup cycle.',
+            'Compare Currently Used Total-Comp with a recent Written period. Global-Comp represents deduplication; Total-Comp includes combined reduction. Check the matching period and workload.',
             'Preserve the capacity alert ID and time beside the failed job.',
             'Check whether replication status supplies a competing explanation for the observed backlog.',
         ],
